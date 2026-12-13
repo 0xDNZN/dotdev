@@ -94,7 +94,8 @@ function renderHeader(_dx, manifests) {
   headerEl.innerHTML = `
     <div class="app-dropdown" id="app-dropdown">
       <button class="app-dropdown-trigger" id="app-trigger" title="Menu">
-        <img src="assets/dnzn-labs.png" alt="" class="title-icon">
+        <img src="assets/dnzn-labs-light.png" alt="" class="title-icon title-icon--lite" loading="lazy">
+        <img src="assets/dnzn-labs.png" alt="" class="title-icon title-icon--dark" loading="lazy">
         <h1>DNZN // DEV</h1>
       </button>
       <div class="app-dropdown-menu" id="app-menu">
