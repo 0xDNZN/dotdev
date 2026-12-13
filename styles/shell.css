@@ -24,6 +24,8 @@ header {
   transition: border-color 0.15s;
 }
 .app-dropdown-trigger:hover .title-icon { border-color: var(--accent); }
+/* The lite mark on a dark page and the dark mark on a light one; the hidden one is lazy, so unfetched. */
+html[data-mode="dark"] .title-icon--dark, html[data-mode="light"] .title-icon--lite { display: none; }
 .app-dropdown-menu {
   display: flex; position: absolute; top: 100%; left: 0;
   flex-direction: column; gap: 0; margin-top: 0.5rem;
@@ -267,7 +269,7 @@ footer a:hover, footer a:focus-visible { color: var(--accent); }
   /* No side padding: the first link's text starts on the header icon's left edge. */
   .app-dropdown-menu a { width: auto; padding: 0.55rem 0; margin-right: 1.5rem; }
   .app-dropdown-menu a.active::before {
-    left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 2px;
+    left: 0; right: 0; top: -1px; bottom: auto; width: auto; height: 2px;
   }
   .app-dropdown-divider {
     align-self: stretch; width: 0; margin: 0.5rem 1rem 0.5rem 0;

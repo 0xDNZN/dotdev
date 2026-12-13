@@ -20,6 +20,31 @@
 
 .note { color: var(--text-muted); font-style: italic; }
 
+.team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 1.25rem; }
+.team-photo {
+  display: block; width: 100%; height: auto; aspect-ratio: 1 / 1;
+  border: 1px solid var(--border); margin-bottom: 1rem;
+}
+/* Deliberately inverted: the light portrait on a dark page and the dark one on a light page, so the
+   photo always stands off its card. The hidden one is lazy, so it is never fetched. */
+html[data-mode="dark"] .team-photo--dark, html[data-mode="light"] .team-photo--light { display: none; }
+/* Column flex with the ids pushed down, so the id rows line up across summaries of unequal length. */
+.team-member { display: flex; flex-direction: column; }
+.team-member .team-ids { margin-top: auto; padding-top: 0.75rem; }
+.team-name { font-size: 0.92rem; font-weight: 600; margin-bottom: 0.5rem; }
+.team-ids {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 0.75rem;
+  margin-top: 0.75rem; font-size: 0.75rem;
+}
+.team-ids dt { color: var(--text-muted); letter-spacing: 0.04em; }
+.team-ids dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-wns { display: block; }
+.team-ids a { text-decoration: none; }
+.team-ids a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  .team-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+}
+
 p { margin-bottom: 0.75rem; }
 p:last-child { margin-bottom: 0; }
 
