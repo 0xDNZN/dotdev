@@ -62,6 +62,32 @@ describe('dapp manifests', () => {
   }
 });
 
+describe('routing — projects is the home route', () => {
+  it('projects owns "/" and is first in the nav', () => {
+    const manifest = loadManifest('projects');
+
+    expect(manifest.route).toBe('/');
+    expect(manifest.nav.order).toBe(1);
+  });
+
+  it('about moved to "/about" and is second in the nav', () => {
+    const manifest = loadManifest('about');
+
+    expect(manifest.route).toBe('/about');
+    expect(manifest.nav.order).toBe(2);
+  });
+
+  it('support stays third in the nav', () => {
+    expect(loadManifest('support').nav.order).toBe(3);
+  });
+
+  it('exactly one manifest claims "/"', () => {
+    const owners = DAPP_IDS.filter((id) => loadManifest(id).route === '/');
+
+    expect(owners).toEqual(['projects']);
+  });
+});
+
 describe('dapp lifecycle wiring', () => {
   for (const id of DAPP_IDS) {
     describe(id, () => {

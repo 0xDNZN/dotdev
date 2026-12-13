@@ -272,8 +272,8 @@ function updateThemeExtras(currentTheme: string, resolved: 'light' | 'dark') {
 
 // Map manifest IDs to display titles
 const DAPP_TITLES: Record<string, string> = {
-  about: 'DNZN // DEV',
-  projects: 'DNZN // PROJECTS',
+  about: 'DNZN // ABOUT',
+  projects: 'DNZN // DEV',
   support: 'DNZN // SUPPORT',
   cic: 'DNZN // CIC',
   decode: 'DNZN // DECODE',
@@ -305,8 +305,9 @@ function updateActiveNav(dx) {
   if (h1) h1.textContent = title;
   document.title = title;
 
-  // Keep layout width in sync with the route (see index.html for initial paint).
-  const wide = matched ? matched.route.startsWith('/tools/') : false;
+  // Keep layout width in sync with the route (see index.html for initial paint): the projects home and
+  // the tools are wide, everything else is a reading column.
+  const wide = matched ? matched.route === '/' || matched.route.startsWith('/tools/') : false;
   document.documentElement.setAttribute('data-layout', wide ? 'wide' : 'narrow');
 }
 

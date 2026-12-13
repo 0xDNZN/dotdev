@@ -68,6 +68,18 @@ canonicalizeHashQuery();
 window.addEventListener('popstate', canonicalizeHashQuery);
 window.addEventListener('hashchange', canonicalizeHashQuery);
 
+// Projects moved to the home route, so a '#/projects' link shared before the move would otherwise
+// reach the router as an unrouted path and render a blank page. Rewrites to the constant '#/' —
+// nothing from the incoming hash is reflected — by history replacement, which fires no event.
+function redirectRetiredProjectsRoute(): void {
+  if (!/^\/projects(?:[/?]|$)/.test(window.location.hash.slice(1))) return;
+  window.history.replaceState(null, '', '#/');
+}
+
+redirectRetiredProjectsRoute();
+window.addEventListener('popstate', redirectRetiredProjectsRoute);
+window.addEventListener('hashchange', redirectRetiredProjectsRoute);
+
 // SHARE-04: routes the header share button through decode's plain-link press while decode is
 // mounted. Deliberately NOT inside src/dapps/decode/ — DEC-14's portability guard
 // (test/decode-portability.test.ts) forbids any `Dnzn*`-prefixed identifier in that directory,

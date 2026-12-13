@@ -16,6 +16,13 @@ describe('shell — settings route', () => {
     expect(settingsEntry!.startsWith('DNZN // ')).toBe(true);
   });
 
+  it('titles the projects home DNZN // DEV and About DNZN // ABOUT', () => {
+    const dappTitlesBlock = shell.match(/const DAPP_TITLES:[^{]*\{([\s\S]*?)\};/)?.[1];
+    expect(dappTitlesBlock).toBeDefined();
+    expect(dappTitlesBlock!.match(/projects:\s*'([^']+)'/)?.[1]).toBe('DNZN // DEV');
+    expect(dappTitlesBlock!.match(/about:\s*'([^']+)'/)?.[1]).toBe('DNZN // ABOUT');
+  });
+
   it('subscribes to both dx:dapp:enabled and dx:dapp:disabled, and defines buildNavHTML, wireNavLinks and refreshNavMenu (01-04 / SET-09 / review A1)', () => {
     expect(shell).toContain("'dx:dapp:enabled'");
     expect(shell).toContain("'dx:dapp:disabled'");
@@ -423,6 +430,108 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
 
       expect(addSpy.mock.calls.filter((c) => c[0] === 'keydown')).toHaveLength(keydownAfterInit);
       addSpy.mockRestore();
+    });
+  });
+
+  const REAL_MANIFESTS = ['projects', 'about', 'support', 'cic', 'decode', 'settings'].map((id) =>
+    JSON.parse(readFileSync(resolve(__dirname, `../src/dapps/${id}/manifest.json`), 'utf-8')),
+  );
+
+  function navigateTo(dx: ReturnType<typeof makeShellDxStub>, path: string) {
+    dx.router.navigate(path);
+    for (const handler of dx._eventHandlers['dx:route:changed'] ?? []) handler();
+  }
+
+  function bootRealChrome() {
+    const dx = makeShellDxStub(REAL_MANIFESTS);
+    (window as any).__DXKIT__ = dx;
+    (window as any).initShellChrome();
+    return dx;
+  }
+
+  function navLink(route: string) {
+    return document.querySelector(`#app-menu a[data-route="${route}"]`) as HTMLAnchorElement;
+  }
+
+  describe('projects home route — active link and titles from the real manifests', () => {
+    it('on "/" the Projects link is active, About is not, and the page is titled DNZN // DEV', () => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, '/');
+
+      expect(navLink('/').classList.contains('active')).toBe(true);
+      expect(navLink('/about').classList.contains('active')).toBe(false);
+      expect(document.querySelector('.app-dropdown-trigger h1')!.textContent).toBe('DNZN // DEV');
+      expect(document.title).toBe('DNZN // DEV');
+    });
+
+    it('on "/about" the Projects link is not active, About is, and the page is titled DNZN // ABOUT', () => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, '/about');
+
+      expect(navLink('/').classList.contains('active')).toBe(false);
+      expect(navLink('/about').classList.contains('active')).toBe(true);
+      expect(document.querySelector('.app-dropdown-trigger h1')!.textContent).toBe('DNZN // ABOUT');
+      expect(document.title).toBe('DNZN // ABOUT');
+    });
+
+    it('on "/tools/cic" the Projects link is not active', () => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, '/tools/cic');
+
+      expect(navLink('/').classList.contains('active')).toBe(false);
+      expect(navLink('/tools/cic').classList.contains('active')).toBe(true);
+      expect(document.title).toBe('DNZN // CIC');
+    });
+  });
+
+  // One case table drives both implementations of the width rule, because they are computed twice on
+  // purpose (index.html before paint, shell.js afterwards) and must never disagree.
+  describe('route-driven layout width — index.html and shell.js agree', () => {
+    const WIDTH_CASES: Array<[string, 'wide' | 'narrow']> = [
+      ['/', 'wide'],
+      ['/about', 'narrow'],
+      ['/support', 'narrow'],
+      ['/settings', 'narrow'],
+      ['/tools/cic', 'wide'],
+      ['/tools/decode/?decoder=hex&data=ab', 'wide'],
+    ];
+
+    const html = readFileSync(resolve(__dirname, '../src/index.html'), 'utf-8');
+    const inlineScript = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+
+    function layoutFromInlineScript(hash: string): string | null {
+      window.history.replaceState(null, '', hash);
+      document.documentElement.removeAttribute('data-layout');
+      new Function(inlineScript!)();
+      return document.documentElement.getAttribute('data-layout');
+    }
+
+    afterEach(() => {
+      window.history.replaceState(null, '', window.location.pathname);
+      document.documentElement.removeAttribute('data-layout');
+    });
+
+    it('finds the inline layout script in index.html', () => {
+      expect(inlineScript).toBeDefined();
+    });
+
+    it.each(WIDTH_CASES)('index.html stamps %s as %s', (path, expected) => {
+      expect(layoutFromInlineScript(`#${path}`)).toBe(expected);
+    });
+
+    it('index.html stamps an empty hash as wide', () => {
+      expect(layoutFromInlineScript(window.location.pathname)).toBe('wide');
+    });
+
+    it.each(WIDTH_CASES)('shell.js stamps %s as %s', (path, expected) => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, path);
+
+      expect(document.documentElement.getAttribute('data-layout')).toBe(expected);
     });
   });
 });

@@ -10,7 +10,7 @@ ITER := $(shell cat $(VERSION_FILE))
 DIST_NAME := dnzn.dev-$(DATE).$(ITER)
 
 # Routes for history-mode stubs (keep in sync with dapp manifests)
-ROUTES := about projects support settings tools/cic tools/tpl tools/decode
+ROUTES := about support settings tools/cic tools/tpl tools/decode
 
 .PHONY: help init vendor-preflight vendor serve build watch setup dist dist-history-stubs clean bump-version typecheck lint lint-fix lint-format test test-watch commit release prepare-site deploy
 

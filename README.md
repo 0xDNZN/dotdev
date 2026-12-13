@@ -8,8 +8,8 @@ by **Denizen.** // dxnzn.wei
 
 | Route | Dapp | Description |
 |-------|------|-------------|
-| `/` | About | About, FAQS, etc |
-| `/projects` | Projects | Projects we created and/or contribute to |
+| `/` | Projects | Projects we created and/or contribute to |
+| `/about` | About | About, FAQS, etc |
 | `/support` | Support | Projects we support |
 | `/settings` | Settings | Ethereum credentials and every dapp's settings, in one place |
 | `/tools/cic` | CIC | Compound Interest Calculator |
