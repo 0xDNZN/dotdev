@@ -131,10 +131,39 @@ function renderHeader(_dx, manifests) {
     </div>`;
 }
 
+// The same four destinations as the About page's link row, repeated in the footer of every route.
+const FOOTER_LINKS = [
+  {
+    label: 'code',
+    href: 'https://github.com/dnznlabs',
+    icon: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+  },
+  {
+    label: 'comms',
+    href: 'https://x.com/dnznlabs',
+    icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  },
+  {
+    label: 'contact',
+    href: 'https://docs.google.com/forms/d/e/1FAIpQLSccfUPqymBQR80rZOLpmSf8alulD5XUI8BYIZzrUswyyIdszQ/viewform',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>',
+  },
+  {
+    label: 'research',
+    href: 'https://research.dnzn.dev',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+  },
+];
+
 function renderFooter() {
   const footerEl = document.getElementById('shell-footer');
   if (!footerEl) return;
-  footerEl.innerHTML = `by <strong>Denizen.</strong> // dxnzn.wei`;
+  // Icon-only, so each link's name lives in aria-label (and title, for the hover tooltip).
+  const links = FOOTER_LINKS.map(
+    (l) =>
+      `<a href="${l.href}" class="footer-link" target="_blank" rel="noopener noreferrer" aria-label="${l.label}" title="${l.label}">${l.icon}</a>`,
+  ).join('');
+  footerEl.innerHTML = `<nav class="footer-links" aria-label="Elsewhere">${links}</nav><div>by <strong>Denizen.</strong> // dxnzn.wei</div>`;
 }
 
 // The three header dropdowns, resolved on every call rather than captured once: renderHeader

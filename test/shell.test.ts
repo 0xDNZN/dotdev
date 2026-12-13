@@ -123,6 +123,25 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
     delete (window as any).__DXKIT__;
   });
 
+  it('renders the four icon-only footer links, each named and opened safely in a new tab', () => {
+    // Arrange
+    (window as any).__DXKIT__ = makeShellDxStub([tplManifest]);
+
+    // Act
+    (window as any).initShellChrome();
+
+    // Assert
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#shell-footer a.footer-link'));
+    expect(links.map((a) => a.getAttribute('aria-label'))).toEqual(['code', 'comms', 'contact', 'research']);
+    for (const a of links) {
+      expect(a.textContent).toBe('');
+      expect(a.querySelector('svg')).not.toBeNull();
+      expect(a.target).toBe('_blank');
+      expect(a.rel).toBe('noopener noreferrer');
+    }
+    expect(document.getElementById('shell-footer')?.textContent).toContain('dxnzn.wei');
+  });
+
   it('an already-rendered menu loses a link when the matching manifest is removed and dx:dapp:disabled fires, with no second initShellChrome() call and no reload', () => {
     const manifests = [tplManifest];
     const dx = makeShellDxStub(manifests);

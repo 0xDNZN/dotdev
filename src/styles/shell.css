@@ -233,6 +233,10 @@ footer {
   text-align: center;
 }
 footer a { color: var(--accent); text-decoration: none; }
+.footer-links { display: flex; justify-content: center; gap: 1.25rem; margin-bottom: 1rem; }
+footer .footer-link { display: inline-flex; color: var(--text-muted); transition: color 0.15s; }
+footer .footer-link:hover, footer .footer-link:focus-visible { color: var(--accent); }
+.footer-link svg { width: 18px; height: 18px; }
 
 /* ── ANIMATION ── */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
