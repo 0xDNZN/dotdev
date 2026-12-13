@@ -4,8 +4,45 @@
   margin-bottom: 1rem; letter-spacing: 0.02em;
 }
 
-.project-entry { margin-top: 1.25rem; }
-.project-entry + .project-entry { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.projects-featured {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem;
+}
+.project-card--hero { grid-column: 1 / -1; }
+.project-card { display: flex; flex-direction: column; margin-bottom: 0; }
+.project-card--hero .project-card-body { max-width: 75ch; }
+
+.project-card-media {
+  display: block; border: 1px solid var(--border); margin-bottom: 1.25rem;
+  transition: border-color 0.15s;
+}
+.project-card-media:hover, .project-card-media:focus-visible { border-color: var(--accent); }
+.project-card-media img {
+  display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover;
+}
+
+.projects-more { margin-top: 2.5rem; }
+.projects-more .card-title { margin-bottom: 1rem; }
+.projects-more-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
+}
+.project-tile { display: block; text-decoration: none; color: var(--text-dim); }
+a.project-tile { color: var(--text-dim); }
+.project-tile-placeholder {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  aspect-ratio: 2 / 1; padding: 0.5rem; margin-bottom: 0.6rem;
+  border: 1px solid var(--border); background: var(--bg-card);
+  font-family: var(--font-mono, monospace); font-size: 1.5rem; font-weight: 700;
+  letter-spacing: -0.02em; color: var(--text); transition: border-color 0.15s;
+}
+a.project-tile:hover .project-tile-placeholder,
+a.project-tile:focus-visible .project-tile-placeholder { border-color: var(--accent); }
+.project-tile-name { font-size: 0.75rem; font-weight: 700; font-family: var(--font-mono, monospace); color: var(--text); }
+.project-tile-line { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem; }
+.project-tile-note { font-size: 0.62rem; font-style: italic; color: var(--text-muted); margin-top: 0.35rem; }
+
+@media (max-width: 760px) {
+  .projects-featured { grid-template-columns: minmax(0, 1fr); }
+}
 
 .project-title {
   font-size: 0.92rem; font-weight: 600; margin-bottom: 0.5rem;

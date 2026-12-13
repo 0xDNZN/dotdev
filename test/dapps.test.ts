@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -85,6 +85,82 @@ describe('routing — projects is the home route', () => {
     const owners = DAPP_IDS.filter((id) => loadManifest(id).route === '/');
 
     expect(owners).toEqual(['projects']);
+  });
+});
+
+describe('projects dapp — home page cards', () => {
+  const html = readFileSync(resolve(SRC, 'dapps/projects/template.html'), 'utf-8');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const images = [...doc.querySelectorAll('img')];
+  const cardsDir = resolve(SRC, 'assets/cards');
+
+  it('every image points at an existing file under assets/cards/ with 1200x600 dimensions and alt text', () => {
+    expect(images.length).toBeGreaterThan(0);
+    for (const img of images) {
+      const src = img.getAttribute('src') ?? '';
+      expect(src.startsWith('assets/cards/'), src).toBe(true);
+      expect(existsSync(resolve(SRC, src)), `missing ${src}`).toBe(true);
+      expect(img.getAttribute('width')).toBe('1200');
+      expect(img.getAttribute('height')).toBe('600');
+      expect((img.getAttribute('alt') ?? '').trim(), src).not.toBe('');
+    }
+  });
+
+  it('the first two images load eagerly and every later one is lazy', () => {
+    const loading = images.map((img) => img.getAttribute('loading'));
+
+    expect(loading.slice(0, 2)).toEqual([null, null]);
+    expect(loading.slice(2).every((value) => value === 'lazy')).toBe(true);
+  });
+
+  it('the featured section lists RAKE, DROP, GW44, DxKit, THE STATE COLLECTION with RAKE as the hero', () => {
+    const cards = [...doc.querySelectorAll('.projects-featured > .project-card')];
+    const titles = cards.map((card) => card.querySelector('.project-title a')?.textContent);
+
+    expect(titles).toEqual(['RAKE', 'DROP', 'GW44', 'DxKit', 'THE STATE COLLECTION']);
+    expect(cards[0].classList.contains('project-card--hero')).toBe(true);
+    expect(cards.slice(1).some((card) => card.classList.contains('project-card--hero'))).toBe(false);
+  });
+
+  it('the more grid holds RESEARCH and WNS Resolver, each linking out', () => {
+    const tiles = [...doc.querySelectorAll('.projects-more-grid > .project-tile')];
+
+    expect(tiles.map((tile) => tile.querySelector('.project-tile-name')?.textContent)).toEqual([
+      'RESEARCH',
+      'WNS Resolver',
+    ]);
+    expect(tiles.map((tile) => tile.getAttribute('href'))).toEqual([
+      'https://research.dnzn.dev',
+      'https://github.com/dxnzn/wns-resolver-browser-ext',
+    ]);
+  });
+
+  it('keeps the unreleased projects out of the template, the stylesheet and the card assets entirely', () => {
+    const css = readFileSync(resolve(SRC, 'dapps/projects/style.css'), 'utf-8');
+    const names = ['deck', 'dues', 'runner'];
+
+    for (const name of names) {
+      expect(html.toLowerCase(), `template mentions ${name}`).not.toContain(name);
+      expect(css.toLowerCase(), `stylesheet mentions ${name}`).not.toContain(name);
+      expect(existsSync(resolve(cardsDir, `${name}.webp`)), `${name}.webp present`).toBe(false);
+    }
+  });
+
+  it('every target="_blank" anchor carries rel="noopener noreferrer"', () => {
+    const blank = [...doc.querySelectorAll('a[target="_blank"]')];
+
+    expect(blank.length).toBeGreaterThan(0);
+    for (const a of blank) expect(a.getAttribute('rel'), a.getAttribute('href') ?? '').toBe('noopener noreferrer');
+  });
+
+  it('assets/cards holds only .webp files, each under 100 KB', () => {
+    const files = readdirSync(cardsDir);
+
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      expect(file.endsWith('.webp'), file).toBe(true);
+      expect(statSync(resolve(cardsDir, file)).size, file).toBeLessThan(100 * 1024);
+    }
   });
 });
 
