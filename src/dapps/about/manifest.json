@@ -3,13 +3,13 @@
   "name": "About",
   "description": "DNZN // ABOUT",
   "version": "1.0.0",
-  "route": "/",
+  "route": "/about",
   "entry": "dapps/about/dapp.js",
   "template": "dapps/about/template.html",
   "styles": "dapps/about/style.css",
   "nav": {
     "label": "About",
     "group": "main",
-    "order": 1
+    "order": 2
   }
 }

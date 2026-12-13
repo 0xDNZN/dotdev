@@ -3,13 +3,13 @@
   "name": "Projects",
   "description": "DNZN // PROJECTS",
   "version": "1.0.0",
-  "route": "/projects",
+  "route": "/",
   "entry": "dapps/projects/dapp.js",
   "template": "dapps/projects/template.html",
   "styles": "dapps/projects/style.css",
   "nav": {
     "label": "Projects",
     "group": "main",
-    "order": 2
+    "order": 1
   }
 }

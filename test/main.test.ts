@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 describe('main — shell configuration', () => {
   it('registers all seven dapps with valid manifest paths', () => {
@@ -122,5 +122,92 @@ describe('main — shell configuration', () => {
     const main = readFileSync(resolve(__dirname, '../src/main.ts'), 'utf-8');
     expect(main).toContain('DxDecode?.activeUi?.pressPlainShare()');
     expect(main).toContain('DxDecode?.activeUi?.revealShareFailure(url)');
+  });
+});
+
+// Same isolation technique as test/decode-route.test.ts: main.ts constructs the real DxKit shell at
+// module scope, so the function under test is extracted by brace-matching and run on a fake window.
+// extractFunctionSource and stripReturnTypeAnnotation are copied from there — test/ has no shared
+// fixture module.
+const MAIN_PATH = resolve(__dirname, '../src/main.ts');
+
+function extractFunctionSource(source: string, name: string): string {
+  const start = source.indexOf(`function ${name}(`);
+  if (start === -1) throw new Error(`function ${name} not found in ${MAIN_PATH}`);
+  const braceStart = source.indexOf('{', start);
+  let depth = 0;
+  let end = braceStart;
+  for (; end < source.length; end++) {
+    if (source[end] === '{') depth++;
+    else if (source[end] === '}') {
+      depth--;
+      if (depth === 0) {
+        end++;
+        break;
+      }
+    }
+  }
+  return source.slice(start, end);
+}
+
+function stripReturnTypeAnnotation(source: string): string {
+  return source.replace(/\)\s*:\s*void\s*\{/, ') {');
+}
+
+function runRedirect(hash: string) {
+  const fnSource = stripReturnTypeAnnotation(
+    extractFunctionSource(readFileSync(MAIN_PATH, 'utf-8'), 'redirectRetiredProjectsRoute'),
+  );
+  const fakeWindow = {
+    location: { hash },
+    history: { replaceState: vi.fn(), pushState: vi.fn() },
+  };
+  const redirect = new Function('window', `${fnSource}\nreturn redirectRetiredProjectsRoute;`)(
+    fakeWindow,
+  ) as () => void;
+  redirect();
+  return fakeWindow;
+}
+
+describe('main — redirectRetiredProjectsRoute (projects moved to the home route)', () => {
+  it.each([
+    '#/projects',
+    '#/projects/',
+    '#/projects/?x=1',
+    '#/projects?x=1',
+  ])('rewrites %s to #/ with exactly one history replacement', (hash) => {
+    const fw = runRedirect(hash);
+
+    expect(fw.history.replaceState).toHaveBeenCalledTimes(1);
+    expect(fw.history.replaceState.mock.calls[0][2]).toBe('#/');
+    expect(fw.history.pushState).not.toHaveBeenCalled();
+  });
+
+  it.each(['#/projectsfoo', '#/about', '#/', '#', ''])('leaves %j untouched', (hash) => {
+    const fw = runRedirect(hash);
+
+    expect(fw.history.replaceState).not.toHaveBeenCalled();
+    expect(fw.history.pushState).not.toHaveBeenCalled();
+  });
+
+  it('is idempotent — running it on its own output changes nothing', () => {
+    const fw = runRedirect('#/');
+
+    expect(fw.history.replaceState).not.toHaveBeenCalled();
+  });
+
+  it('runs once at module scope and on popstate and hashchange, all before createShell', () => {
+    const main = readFileSync(MAIN_PATH, 'utf-8');
+    const shellAt = main.indexOf('DxKit.createShell(');
+
+    for (const needle of [
+      'redirectRetiredProjectsRoute();',
+      "addEventListener('popstate', redirectRetiredProjectsRoute)",
+      "addEventListener('hashchange', redirectRetiredProjectsRoute)",
+    ]) {
+      const at = main.indexOf(needle);
+      expect(at, needle).toBeGreaterThan(-1);
+      expect(at, needle).toBeLessThan(shellAt);
+    }
   });
 });

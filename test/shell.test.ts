@@ -16,6 +16,13 @@ describe('shell — settings route', () => {
     expect(settingsEntry!.startsWith('DNZN // ')).toBe(true);
   });
 
+  it('titles the projects home DNZN // DEV and About DNZN // ABOUT', () => {
+    const dappTitlesBlock = shell.match(/const DAPP_TITLES:[^{]*\{([\s\S]*?)\};/)?.[1];
+    expect(dappTitlesBlock).toBeDefined();
+    expect(dappTitlesBlock!.match(/projects:\s*'([^']+)'/)?.[1]).toBe('DNZN // DEV');
+    expect(dappTitlesBlock!.match(/about:\s*'([^']+)'/)?.[1]).toBe('DNZN // ABOUT');
+  });
+
   it('subscribes to both dx:dapp:enabled and dx:dapp:disabled, and defines buildNavHTML, wireNavLinks and refreshNavMenu (01-04 / SET-09 / review A1)', () => {
     expect(shell).toContain("'dx:dapp:enabled'");
     expect(shell).toContain("'dx:dapp:disabled'");
@@ -114,6 +121,39 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
 
   afterEach(() => {
     delete (window as any).__DXKIT__;
+  });
+
+  it('renders the four icon-only footer links, each named and opened safely in a new tab', () => {
+    // Arrange
+    (window as any).__DXKIT__ = makeShellDxStub([tplManifest]);
+
+    // Act
+    (window as any).initShellChrome();
+
+    // Assert
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#shell-footer a.footer-link'));
+    expect(links.map((a) => a.getAttribute('aria-label'))).toEqual(['code', 'comms', 'contact', 'research']);
+    for (const a of links) {
+      expect(a.textContent).toBe('');
+      expect(a.querySelector('svg')).not.toBeNull();
+      expect(a.target).toBe('_blank');
+      expect(a.rel).toBe('noopener noreferrer');
+    }
+  });
+
+  it('names DNZN LABS and the build commit in the footer, linking the commit to its tree', () => {
+    // Arrange
+    (window as any).__DXKIT__ = makeShellDxStub([tplManifest]);
+
+    // Act
+    (window as any).initShellChrome();
+
+    // Assert
+    const version = document.querySelector('#shell-footer .footer-version');
+    expect(version?.textContent).toMatch(/^DNZN LABS · [0-9a-f]{7,40}(-dirty)?$/);
+    const link = version?.querySelector('a');
+    expect(link?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/dnznlabs\/dotdev\/tree\/[0-9a-f]{7,40}$/);
+    expect(link?.rel).toBe('noopener noreferrer');
   });
 
   it('an already-rendered menu loses a link when the matching manifest is removed and dx:dapp:disabled fires, with no second initShellChrome() call and no reload', () => {
@@ -393,6 +433,53 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
       expect(document.activeElement).toBe(focusedBefore);
     });
 
+    describe('logo click at desktop width', () => {
+      const DESKTOP_QUERY = /DESKTOP_NAV_QUERY\s*=\s*'([^']+)'/.exec(
+        readFileSync(resolve(__dirname, '../src/shell.ts'), 'utf-8'),
+      )![1];
+
+      afterEach(() => {
+        delete (window as any).matchMedia;
+      });
+
+      it('navigates home without opening the menu or reporting it expanded', () => {
+        const matchMedia = vi.fn(() => ({ matches: true }));
+        (window as any).matchMedia = matchMedia;
+        const dx = bootChrome();
+        click('theme-panel-trigger');
+        expect(isOpen('theme-panel')).toBe(true);
+
+        click('app-trigger');
+
+        expect(dx.router.navigate).toHaveBeenCalledWith('/');
+        expect(matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
+        expect(isOpen('app-dropdown')).toBe(false);
+        expect(ariaExpanded('app-trigger')).toBe('false');
+        expect(isOpen('theme-panel')).toBe(false);
+      });
+
+      it('leaves the other triggers as dropdowns', () => {
+        (window as any).matchMedia = vi.fn(() => ({ matches: true }));
+        const dx = bootChrome();
+
+        click('theme-panel-trigger');
+
+        expect(isOpen('theme-panel')).toBe(true);
+        expect(dx.router.navigate).not.toHaveBeenCalled();
+      });
+
+      it('below the breakpoint opens the dropdown exactly as before and does not navigate', () => {
+        (window as any).matchMedia = vi.fn(() => ({ matches: false }));
+        const dx = bootChrome();
+
+        click('app-trigger');
+
+        expect(isOpen('app-dropdown')).toBe(true);
+        expect(ariaExpanded('app-trigger')).toBe('true');
+        expect(dx.router.navigate).not.toHaveBeenCalled();
+      });
+    });
+
     it('wires aria-haspopup and a false aria-expanded on all three triggers at init', () => {
       bootChrome();
 
@@ -423,6 +510,108 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
 
       expect(addSpy.mock.calls.filter((c) => c[0] === 'keydown')).toHaveLength(keydownAfterInit);
       addSpy.mockRestore();
+    });
+  });
+
+  const REAL_MANIFESTS = ['projects', 'about', 'support', 'cic', 'decode', 'settings'].map((id) =>
+    JSON.parse(readFileSync(resolve(__dirname, `../src/dapps/${id}/manifest.json`), 'utf-8')),
+  );
+
+  function navigateTo(dx: ReturnType<typeof makeShellDxStub>, path: string) {
+    dx.router.navigate(path);
+    for (const handler of dx._eventHandlers['dx:route:changed'] ?? []) handler();
+  }
+
+  function bootRealChrome() {
+    const dx = makeShellDxStub(REAL_MANIFESTS);
+    (window as any).__DXKIT__ = dx;
+    (window as any).initShellChrome();
+    return dx;
+  }
+
+  function navLink(route: string) {
+    return document.querySelector(`#app-menu a[data-route="${route}"]`) as HTMLAnchorElement;
+  }
+
+  describe('projects home route — active link and titles from the real manifests', () => {
+    it('on "/" the Projects link is active, About is not, and the page is titled DNZN // DEV', () => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, '/');
+
+      expect(navLink('/').classList.contains('active')).toBe(true);
+      expect(navLink('/about').classList.contains('active')).toBe(false);
+      expect(document.querySelector('.app-dropdown-trigger h1')!.textContent).toBe('DNZN // DEV');
+      expect(document.title).toBe('DNZN // DEV');
+    });
+
+    it('on "/about" the Projects link is not active, About is, and the page is titled DNZN // ABOUT', () => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, '/about');
+
+      expect(navLink('/').classList.contains('active')).toBe(false);
+      expect(navLink('/about').classList.contains('active')).toBe(true);
+      expect(document.querySelector('.app-dropdown-trigger h1')!.textContent).toBe('DNZN // ABOUT');
+      expect(document.title).toBe('DNZN // ABOUT');
+    });
+
+    it('on "/tools/cic" the Projects link is not active', () => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, '/tools/cic');
+
+      expect(navLink('/').classList.contains('active')).toBe(false);
+      expect(navLink('/tools/cic').classList.contains('active')).toBe(true);
+      expect(document.title).toBe('DNZN // CIC');
+    });
+  });
+
+  // One case table drives both implementations of the width rule, because they are computed twice on
+  // purpose (index.html before paint, shell.js afterwards) and must never disagree.
+  describe('route-driven layout width — index.html and shell.js agree', () => {
+    const WIDTH_CASES: Array<[string, 'wide' | 'narrow']> = [
+      ['/', 'wide'],
+      ['/about', 'narrow'],
+      ['/support', 'narrow'],
+      ['/settings', 'narrow'],
+      ['/tools/cic', 'wide'],
+      ['/tools/decode/?decoder=hex&data=ab', 'wide'],
+    ];
+
+    const html = readFileSync(resolve(__dirname, '../src/index.html'), 'utf-8');
+    const inlineScript = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
+
+    function layoutFromInlineScript(hash: string): string | null {
+      window.history.replaceState(null, '', hash);
+      document.documentElement.removeAttribute('data-layout');
+      new Function(inlineScript!)();
+      return document.documentElement.getAttribute('data-layout');
+    }
+
+    afterEach(() => {
+      window.history.replaceState(null, '', window.location.pathname);
+      document.documentElement.removeAttribute('data-layout');
+    });
+
+    it('finds the inline layout script in index.html', () => {
+      expect(inlineScript).toBeDefined();
+    });
+
+    it.each(WIDTH_CASES)('index.html stamps %s as %s', (path, expected) => {
+      expect(layoutFromInlineScript(`#${path}`)).toBe(expected);
+    });
+
+    it('index.html stamps an empty hash as wide', () => {
+      expect(layoutFromInlineScript(window.location.pathname)).toBe('wide');
+    });
+
+    it.each(WIDTH_CASES)('shell.js stamps %s as %s', (path, expected) => {
+      const dx = bootRealChrome();
+
+      navigateTo(dx, path);
+
+      expect(document.documentElement.getAttribute('data-layout')).toBe(expected);
     });
   });
 });
@@ -689,5 +878,50 @@ describe('base.css — the report-mode reading column survives the route-driven 
     expect(delta >= 0 || report > wide).toBe(true);
     expect(delta).toBeGreaterThanOrEqual(0);
     expect(readCssDeclaration(rules[report].block, 'max-width')).toBe('820px');
+  });
+});
+
+// The desktop sub nav is pure CSS over the unchanged nav markup, so it is asserted structurally:
+// the media prelude shell.ts names, the rules inside it, and the untouched mobile rule outside it.
+describe('shell.css — desktop sub nav', () => {
+  const css = readFileSync(resolve(__dirname, '../src/styles/shell.css'), 'utf-8');
+  const shellSource = readFileSync(resolve(__dirname, '../src/shell.ts'), 'utf-8');
+  const query = /DESKTOP_NAV_QUERY\s*=\s*'([^']+)'/.exec(shellSource)![1];
+
+  // Slice from the @media prelude to its matching closing brace.
+  function mediaBlock(source: string, prelude: string): string {
+    const start = source.indexOf(`@media ${prelude}`);
+    expect(start, `no @media ${prelude}`).toBeGreaterThan(-1);
+    const open = source.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      else if (source[i] === '}' && --depth === 0) return source.slice(open + 1, i);
+    }
+    throw new Error('unbalanced @media block');
+  }
+
+  it("carries shell.ts's DESKTOP_NAV_QUERY as an @media prelude", () => {
+    expect(css).toContain(`@media ${query}`);
+  });
+
+  it('turns the dropdown into an always-visible horizontal row inside that block', () => {
+    const rules = extractCssRules(mediaBlock(css, query));
+    const wrapper = rules.find((r) => r.selector === '.app-dropdown');
+    const menu = rules.find((r) => r.selector === '.app-dropdown-menu');
+
+    expect(readCssDeclaration(wrapper!.block, 'display')).toBe('contents');
+    expect(readCssDeclaration(menu!.block, 'position')).toBe('static');
+    expect(readCssDeclaration(menu!.block, 'flex-direction')).toBe('row');
+    expect(readCssDeclaration(menu!.block, 'opacity')).toBe('1');
+    expect(readCssDeclaration(menu!.block, 'pointer-events')).toBe('auto');
+  });
+
+  it('leaves the unconditional menu rule as the hidden absolute dropdown', () => {
+    const outside = css.replace(mediaBlock(css, query), '');
+    const menu = extractCssRules(outside).find((r) => r.selector === '.app-dropdown-menu');
+
+    expect(readCssDeclaration(menu!.block, 'position')).toBe('absolute');
+    expect(readCssDeclaration(menu!.block, 'opacity')).toBe('0');
   });
 });
