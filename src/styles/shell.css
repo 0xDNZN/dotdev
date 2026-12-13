@@ -251,13 +251,13 @@ footer a { color: var(--accent); text-decoration: none; }
     margin-top: 0; padding: 0; min-width: 0;
     opacity: 1; pointer-events: auto; transform: none; transition: none;
     background: transparent; border: none;
-    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
   }
   .app-dropdown-menu > .app-dropdown-section:first-child { display: none; }
   .app-dropdown-section { font-size: 0.62rem; padding: 0 0.5rem 0 0.25rem; }
   .app-dropdown-menu a { width: auto; padding: 0.55rem 0.75rem; }
   .app-dropdown-menu a.active::before {
-    left: 0.75rem; right: 0.75rem; top: auto; bottom: -1px; width: auto; height: 2px;
+    left: 0.75rem; right: 0.75rem; top: auto; bottom: 0; width: auto; height: 2px;
   }
   .app-dropdown-divider {
     align-self: stretch; width: 0; margin: 0.5rem;
