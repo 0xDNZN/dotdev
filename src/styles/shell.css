@@ -265,6 +265,20 @@ footer a { color: var(--accent); text-decoration: none; }
   }
 }
 
+/* ── MOBILE MENU HINT ── */
+/* Below the sub nav breakpoint the title is the only way into the menu, so it carries a cue. A
+   pseudo-element because shell.ts rewrites the h1's text on every route change. */
+@keyframes navHintBlink { 0%, 55% { opacity: 1; } 70%, 100% { opacity: 0; } }
+@media (max-width: 760px) {
+  .app-dropdown-trigger h1::after {
+    content: '<'; margin-left: 0.5rem; color: var(--accent);
+    animation: navHintBlink 2.4s ease-in-out infinite alternate;
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .app-dropdown-trigger h1::after { animation: none; }
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 600px) {
   header { margin-bottom: 1rem; }
