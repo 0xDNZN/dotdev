@@ -106,11 +106,17 @@ describe('projects dapp — home page cards', () => {
     }
   });
 
-  it('the first two images load eagerly and every later one is lazy', () => {
-    const loading = images.map((img) => img.getAttribute('loading'));
+  it('every card carries a lite and a dark image, both lazy so the hidden one is never fetched', () => {
+    const cards = [...doc.querySelectorAll('.projects-featured > .project-card')];
 
-    expect(loading.slice(0, 2)).toEqual([null, null]);
-    expect(loading.slice(2).every((value) => value === 'lazy')).toBe(true);
+    for (const card of cards) {
+      const [lite, dark] = [...card.querySelectorAll('img')];
+      expect(lite.className).toBe('project-art project-art--lite');
+      expect(dark.className).toBe('project-art project-art--dark');
+      expect(lite.getAttribute('src')).toBe((dark.getAttribute('src') ?? '').replace('.webp', '-lite.webp'));
+      expect(lite.getAttribute('loading')).toBe('lazy');
+      expect(dark.getAttribute('loading')).toBe('lazy');
+    }
   });
 
   it('the featured section lists RAKE, DROP, GW44, DxKit, THE STATE COLLECTION with RAKE as the hero', () => {
@@ -265,5 +271,60 @@ describe('tracked sources cite a sibling checkout relatively, never by absolute 
       }
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('about dapp — team section', () => {
+  const html = readFileSync(resolve(SRC, 'dapps/about/template.html'), 'utf-8');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const members = [...doc.querySelectorAll('.team-member')];
+
+  it('lists three members, each with an existing portrait and alt text', () => {
+    expect(members.map((m) => m.querySelector('.team-name')?.firstChild?.textContent?.trim())).toEqual([
+      'Ðenizen.',
+      'Elanik.',
+      'Lakos.',
+    ]);
+    for (const m of members) {
+      const imgs = [...m.querySelectorAll('img')];
+      // One portrait per colour mode; the stylesheet hides the one matching the page.
+      expect(imgs.map((img) => img.className)).toEqual(['team-photo team-photo--light', 'team-photo team-photo--dark']);
+      for (const img of imgs) {
+        const src = img.getAttribute('src') ?? '';
+        expect(existsSync(resolve(SRC, src)), `missing ${src}`).toBe(true);
+        expect((img.getAttribute('alt') ?? '').trim()).not.toBe('');
+        expect(img.getAttribute('loading')).toBe('lazy');
+      }
+    }
+  });
+
+  it('gives each member a github, gpg and eoa link whose target matches what it shows', () => {
+    for (const m of members) {
+      const [github, gpg, eoa] = [...m.querySelectorAll('.team-ids a')];
+
+      expect(github.getAttribute('href')).toBe(`https://github.com/${github.textContent}`);
+      // The key id is the last 16 hex digits of the 40-digit fingerprint the link searches for.
+      expect(gpg.getAttribute('href')).toMatch(
+        new RegExp(`^https://keys\\.openpgp\\.org/search\\?q=[0-9A-F]{24}${gpg.textContent}$`),
+      );
+      const address = eoa.getAttribute('title') ?? '';
+      expect(address).toMatch(/^0x[0-9a-fA-F]{40}$/);
+      expect(eoa.getAttribute('href')).toBe(`https://etherscan.io/address/${address}`);
+      expect(eoa.textContent).toBe(`${address.slice(0, 6)}…${address.slice(-4)}`);
+      for (const a of [github, gpg, eoa]) expect(a.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+  });
+
+  it("states each member's type and .wei name", () => {
+    const rows = members.map((m) => {
+      const dd = [...m.querySelectorAll('.team-ids dd')];
+      return [dd[0]?.textContent, m.querySelector('.team-ids dd:last-of-type .team-wns')?.textContent];
+    });
+
+    expect(rows).toEqual([
+      ['genuine', 'dxnzn.wei'],
+      ['artificial', 'elanik.wei'],
+      ['artificial', 'lakos.wei'],
+    ]);
   });
 });

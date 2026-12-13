@@ -5,10 +5,10 @@
 }
 
 .projects-featured {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem;
 }
 .project-card--hero { grid-column: 1 / -1; }
-.project-card { display: flex; flex-direction: column; margin-bottom: 0; }
+.project-card { display: flex; flex-direction: column; min-width: 0; }
 
 .project-card-media {
   display: block; border: 1px solid var(--border); margin-bottom: 1.25rem;
@@ -18,9 +18,10 @@
 .project-card-media img {
   display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover;
 }
+/* Inverted on purpose, as the About page's portraits are: lite art on a dark page, dark art on a
+   light one. Every image is lazy so the hidden variant is never fetched. */
+html[data-mode="dark"] .project-art--dark, html[data-mode="light"] .project-art--lite { display: none; }
 
-.projects-more { margin-top: 2.5rem; }
-.projects-more .card-title { margin-bottom: 1rem; }
 .projects-more-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
 }
@@ -29,7 +30,7 @@ a.project-tile { color: var(--text-dim); }
 .project-tile-placeholder {
   display: flex; align-items: center; justify-content: center; text-align: center;
   aspect-ratio: 2 / 1; padding: 0.5rem; margin-bottom: 0.6rem;
-  border: 1px solid var(--border); background: var(--bg-card);
+  border: 1px solid var(--border); background: var(--bg);
   font-family: var(--font-mono, monospace); font-size: 1.5rem; font-weight: 700;
   letter-spacing: -0.02em; color: var(--text); transition: border-color 0.15s;
 }
@@ -40,12 +41,11 @@ a.project-tile:focus-visible .project-tile-placeholder { border-color: var(--acc
 .project-tile-note { font-size: 0.62rem; font-style: italic; color: var(--text-muted); margin-top: 0.35rem; }
 
 /* The hero repeats the featured grid's two columns inside itself, so its image is exactly the width
-   of a left-column card's image and its copy starts where the right column's image does. The gap is
-   the outer grid gap plus the two card paddings and borders that sit between the columns below. */
+   of a left-column image and its copy starts where the right column's image does. */
 @media (min-width: 761px) {
   .project-card--hero {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: calc(1.5rem + 2 * 1.75rem + 2px); align-items: center;
+    column-gap: 2rem; align-items: center;
   }
   .project-card--hero .project-card-media { margin-bottom: 0; }
 }
