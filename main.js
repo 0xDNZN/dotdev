@@ -18,6 +18,13 @@ function canonicalizeHashQuery() {
 canonicalizeHashQuery();
 window.addEventListener("popstate", canonicalizeHashQuery);
 window.addEventListener("hashchange", canonicalizeHashQuery);
+function redirectRetiredProjectsRoute() {
+  if (!/^\/projects(?:[/?]|$)/.test(window.location.hash.slice(1))) return;
+  window.history.replaceState(null, "", "#/");
+}
+redirectRetiredProjectsRoute();
+window.addEventListener("popstate", redirectRetiredProjectsRoute);
+window.addEventListener("hashchange", redirectRetiredProjectsRoute);
 let releaseDecodeShareTarget = null;
 window.addEventListener("dx:mount", (rawEvent) => {
   const e = rawEvent;
