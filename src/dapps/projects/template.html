@@ -7,11 +7,6 @@
       <div class="project-card-body">
         <div class="project-title"><a href="https://rake.dnzn.dev" target="_blank" rel="noopener noreferrer">RAKE</a> <span class="project-tag">rake.dnzn.dev</span></div>
         <p>Transparent fund distribution on Ethereum. A distribution is one address with a published table of beneficiaries — anything it receives, ETH or ERC-20, is paid out by that table when anyone calls <code>distribute()</code>.</p>
-        <ul class="project-features">
-          <li>Every change to the table is queued behind a public time lock — beneficiaries see it coming</li>
-          <li>Same addresses on Ethereum, Base, Sepolia and Base Sepolia</li>
-          <li>Dapp and widget served from the chain by a contract of their own</li>
-        </ul>
         <p class="project-note">Alpha software, unaudited — source on <a href="https://github.com/dnznlabs/rake" target="_blank" rel="noopener noreferrer">github</a>.</p>
       </div>
     </article>
@@ -23,11 +18,6 @@
       <div class="project-card-body">
         <div class="project-title"><a href="https://drop.dnzn.dev" target="_blank" rel="noopener noreferrer">DROP</a> <span class="project-tag">drop.dnzn.dev</span></div>
         <p>A table of who gets what, that pays on request. A drop is one address holding one asset — ETH or a token — and a table of recipients and amounts; each recipient calls <code>claim()</code> and receives their entry in the same transaction.</p>
-        <ul class="project-features">
-          <li>The table lives in the contract, readable by anyone, and cannot promise more than the drop holds</li>
-          <li>Same addresses on Ethereum, Base, Sepolia and Base Sepolia</li>
-          <li>Dapp and widget served from the chain by a contract of their own</li>
-        </ul>
         <p class="project-note">Alpha software, unaudited — source on <a href="https://github.com/dnznlabs/drop" target="_blank" rel="noopener noreferrer">github</a>.</p>
       </div>
     </article>
@@ -39,11 +29,6 @@
       <div class="project-card-body">
         <div class="project-title"><a href="https://github.com/dnznlabs/gw44" target="_blank" rel="noopener noreferrer">GW44</a> <span class="project-tag">web gateway</span></div>
         <p>A web gateway for contract-hosted, on-chain dapps — front ends a contract serves itself through <a href="https://eip.tools/eip/8244" target="_blank" rel="noopener noreferrer">ERC-8244</a> <code>html()</code> and <a href="https://eips.ethereum.org/EIPS/eip-5219" target="_blank" rel="noopener noreferrer">ERC-5219</a> <code>request()</code>.</p>
-        <ul class="project-features">
-          <li>Two static files, ~16 KB — self-host it or put it on a CDN</li>
-          <li>A service worker calls the contract from the visitor's browser — no gateway server, nothing cached</li>
-          <li>Each contract gets its own origin, so one dapp's document cannot touch another's</li>
-        </ul>
         <p class="project-note">Alpha software, not externally audited.</p>
       </div>
     </article>
@@ -65,10 +50,6 @@
       <div class="project-card-body">
         <div class="project-title"><a href="https://thestate.dnzn.dev" target="_blank" rel="noopener noreferrer">THE STATE COLLECTION</a> <span class="project-tag">thestate.dnzn.dev</span></div>
         <p>A fully on-chain ERC-721 collection of 256 <b>wards</b>. The minter picks a design word, the minting wallet salts the hand, and a pure-Solidity renderer draws the SVG.</p>
-        <ul class="project-features">
-          <li>Art and metadata computed on read — never stored, never off-chain</li>
-          <li>The dapp itself is served from a contract via ERC-8244 / ERC-5219</li>
-        </ul>
         <p class="project-note">Source on <a href="https://github.com/dnznlabs/state-collection" target="_blank" rel="noopener noreferrer">github</a>.</p>
       </div>
     </article>
