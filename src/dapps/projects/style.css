@@ -9,7 +9,6 @@
 }
 .project-card--hero { grid-column: 1 / -1; }
 .project-card { display: flex; flex-direction: column; margin-bottom: 0; }
-.project-card--hero .project-card-body { max-width: 75ch; }
 
 .project-card-media {
   display: block; border: 1px solid var(--border); margin-bottom: 1.25rem;
@@ -39,6 +38,13 @@ a.project-tile:focus-visible .project-tile-placeholder { border-color: var(--acc
 .project-tile-name { font-size: 0.75rem; font-weight: 700; font-family: var(--font-mono, monospace); color: var(--text); }
 .project-tile-line { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem; }
 .project-tile-note { font-size: 0.62rem; font-style: italic; color: var(--text-muted); margin-top: 0.35rem; }
+
+/* The hero sits image-beside-copy so a full-width 2:1 image does not push its text below the fold. */
+@media (min-width: 761px) {
+  .project-card--hero { flex-direction: row; align-items: center; gap: 1.75rem; }
+  .project-card--hero .project-card-media { flex: 0 0 58%; margin-bottom: 0; }
+  .project-card--hero .project-card-body { flex: 1 1 0; min-width: 0; }
+}
 
 @media (max-width: 760px) {
   .projects-featured { grid-template-columns: minmax(0, 1fr); }
