@@ -160,3 +160,6 @@ declare interface Window {
   DnznWallet?: DnznWalletModule;
   DnznShareTarget?: DnznShareTargetModule;
 }
+
+// Build constant substituted by tsup (tsup.config.ts): the short commit, '' outside a git checkout.
+declare const __DNZN_COMMIT__: string;

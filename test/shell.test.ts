@@ -139,7 +139,21 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
       expect(a.target).toBe('_blank');
       expect(a.rel).toBe('noopener noreferrer');
     }
-    expect(document.getElementById('shell-footer')?.textContent).toContain('dxnzn.wei');
+  });
+
+  it('names DNZN LABS and the build commit in the footer, linking the commit to its tree', () => {
+    // Arrange
+    (window as any).__DXKIT__ = makeShellDxStub([tplManifest]);
+
+    // Act
+    (window as any).initShellChrome();
+
+    // Assert
+    const version = document.querySelector('#shell-footer .footer-version');
+    expect(version?.textContent).toMatch(/^DNZN LABS · [0-9a-f]{7,40}(-dirty)?$/);
+    const link = version?.querySelector('a');
+    expect(link?.getAttribute('href')).toMatch(/^https:\/\/github\.com\/dnznlabs\/dotdev\/tree\/[0-9a-f]{7,40}$/);
+    expect(link?.rel).toBe('noopener noreferrer');
   });
 
   it('an already-rendered menu loses a link when the matching manifest is removed and dx:dapp:disabled fires, with no second initShellChrome() call and no reload', () => {

@@ -131,6 +131,8 @@ function renderHeader(_dx, manifests) {
     </div>`;
 }
 
+const REPO_URL = 'https://github.com/dnznlabs/dotdev';
+
 // The same four destinations as the About page's link row, repeated in the footer of every route.
 const FOOTER_LINKS = [
   {
@@ -163,7 +165,12 @@ function renderFooter() {
     (l) =>
       `<a href="${l.href}" class="footer-link" target="_blank" rel="noopener noreferrer" aria-label="${l.label}" title="${l.label}">${l.icon}</a>`,
   ).join('');
-  footerEl.innerHTML = `<nav class="footer-links" aria-label="Elsewhere">${links}</nav><div>by <strong>Denizen.</strong> // dxnzn.wei</div>`;
+  // A dirty build links to the commit it was built on top of; the suffix says the rest.
+  const commit = __DNZN_COMMIT__;
+  const version = commit
+    ? ` <span aria-hidden="true">·</span> <a href="${REPO_URL}/tree/${commit.replace(/-dirty$/, '')}" target="_blank" rel="noopener noreferrer" title="the commit this page was built from">${commit}</a>`
+    : '';
+  footerEl.innerHTML = `<span class="footer-version">DNZN LABS${version}</span><nav class="footer-links" aria-label="Elsewhere">${links}</nav>`;
 }
 
 // The three header dropdowns, resolved on every call rather than captured once: renderHeader

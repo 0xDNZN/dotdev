@@ -1,4 +1,19 @@
+import { execFileSync } from 'node:child_process';
 import { defineConfig } from 'tsup';
+
+// The commit the footer names (src/shell.ts), after rake and drop. A tree with tracked changes is
+// not what HEAD names, so it is marked rather than passed off as the commit; with no git checkout
+// at all the constant is empty and the footer omits it.
+function buildCommit(): string {
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    const head = git('rev-parse', '--short', 'HEAD');
+    return git('status', '--porcelain', '--untracked-files=no') ? `${head}-dirty` : head;
+  } catch {
+    return '';
+  }
+}
 
 export default defineConfig({
   entry: [
@@ -39,6 +54,7 @@ export default defineConfig({
     'src/dapps/decode/ui.ts',
     'src/dapps/decode/dapp.ts',
   ],
+  define: { __DNZN_COMMIT__: JSON.stringify(buildCommit()) },
   // Transpile only — no bundling, no wrapping
   bundle: false,
   format: ['esm'],
