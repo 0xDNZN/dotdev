@@ -238,6 +238,33 @@ footer a { color: var(--accent); text-decoration: none; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .anim-in { animation: fadeUp 0.25s ease forwards; opacity: 0; }
 
+/* ── DESKTOP SUB NAV ── */
+/* At this width the nav menu is always on screen as a full-width row under the header, so the logo
+   is the home link instead of a menu trigger (shell.ts DESKTOP_NAV_QUERY mirrors this prelude).
+   `display: contents` dissolves the dropdown wrapper so the menu becomes a flex item of header. */
+@media (min-width: 761px) {
+  header { flex-wrap: wrap; row-gap: 0.75rem; margin-bottom: 1.5rem; }
+  .app-dropdown { display: contents; }
+  .app-dropdown-menu {
+    position: static; order: 3; flex: 0 0 100%;
+    flex-direction: row; flex-wrap: wrap; align-items: center;
+    margin-top: 0; padding: 0; min-width: 0;
+    opacity: 1; pointer-events: auto; transform: none; transition: none;
+    background: transparent; border: none;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .app-dropdown-menu > .app-dropdown-section:first-child { display: none; }
+  .app-dropdown-section { font-size: 0.62rem; padding: 0 0.5rem 0 0.25rem; }
+  .app-dropdown-menu a { width: auto; padding: 0.55rem 0.75rem; }
+  .app-dropdown-menu a.active::before {
+    left: 0.75rem; right: 0.75rem; top: auto; bottom: -1px; width: auto; height: 2px;
+  }
+  .app-dropdown-divider {
+    align-self: stretch; width: 0; margin: 0.5rem;
+    border-top: none; border-left: 1px solid var(--border);
+  }
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 600px) {
   header { margin-bottom: 1rem; }

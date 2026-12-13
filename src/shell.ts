@@ -14,6 +14,9 @@ const DARK_BG = {
   'zorgz-4065': '#000000',
 };
 
+// Must match the shell.css @media prelude that turns #app-menu into the sub nav (a test asserts they agree).
+const DESKTOP_NAV_QUERY = '(min-width: 761px)';
+
 // biome-ignore lint/correctness/noUnusedVariables: called globally from main.js via <script> tag
 function initShellChrome() {
   const dx = window.__DXKIT__;
@@ -24,7 +27,7 @@ function initShellChrome() {
 
   renderHeader(dx, manifests);
   renderFooter();
-  wireDropdowns();
+  wireDropdowns(dx);
   wireShareButton();
   wireThemePanel(dx, theme);
   window.DnznWallet?.init(dx);
@@ -155,7 +158,7 @@ function closeAllDropdowns() {
   }
 }
 
-function wireDropdowns() {
+function wireDropdowns(dx) {
   for (const entry of dropdownEntries()) {
     const { wrapper, trigger } = entry;
     trigger.setAttribute('aria-haspopup', 'true');
@@ -164,6 +167,16 @@ function wireDropdowns() {
     trigger.addEventListener('click', (e) => {
       // Without stopPropagation the document handler below immediately re-closes this.
       e.stopPropagation();
+      // At desktop the menu is already on screen as the sub nav, so the logo is the home link.
+      if (
+        trigger.id === 'app-trigger' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia(DESKTOP_NAV_QUERY).matches
+      ) {
+        closeAllDropdowns();
+        dx.router.navigate('/');
+        return;
+      }
       // Read the class before closing, so the trigger still toggles its own panel shut
       // rather than reopening it.
       const wasOpen = wrapper.classList.contains('open');

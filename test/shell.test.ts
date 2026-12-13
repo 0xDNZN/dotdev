@@ -400,6 +400,53 @@ describe('shell — nav refresh on dapp enable/disable (01-04, SET-09, review fi
       expect(document.activeElement).toBe(focusedBefore);
     });
 
+    describe('logo click at desktop width', () => {
+      const DESKTOP_QUERY = /DESKTOP_NAV_QUERY\s*=\s*'([^']+)'/.exec(
+        readFileSync(resolve(__dirname, '../src/shell.ts'), 'utf-8'),
+      )![1];
+
+      afterEach(() => {
+        delete (window as any).matchMedia;
+      });
+
+      it('navigates home without opening the menu or reporting it expanded', () => {
+        const matchMedia = vi.fn(() => ({ matches: true }));
+        (window as any).matchMedia = matchMedia;
+        const dx = bootChrome();
+        click('theme-panel-trigger');
+        expect(isOpen('theme-panel')).toBe(true);
+
+        click('app-trigger');
+
+        expect(dx.router.navigate).toHaveBeenCalledWith('/');
+        expect(matchMedia).toHaveBeenCalledWith(DESKTOP_QUERY);
+        expect(isOpen('app-dropdown')).toBe(false);
+        expect(ariaExpanded('app-trigger')).toBe('false');
+        expect(isOpen('theme-panel')).toBe(false);
+      });
+
+      it('leaves the other triggers as dropdowns', () => {
+        (window as any).matchMedia = vi.fn(() => ({ matches: true }));
+        const dx = bootChrome();
+
+        click('theme-panel-trigger');
+
+        expect(isOpen('theme-panel')).toBe(true);
+        expect(dx.router.navigate).not.toHaveBeenCalled();
+      });
+
+      it('below the breakpoint opens the dropdown exactly as before and does not navigate', () => {
+        (window as any).matchMedia = vi.fn(() => ({ matches: false }));
+        const dx = bootChrome();
+
+        click('app-trigger');
+
+        expect(isOpen('app-dropdown')).toBe(true);
+        expect(ariaExpanded('app-trigger')).toBe('true');
+        expect(dx.router.navigate).not.toHaveBeenCalled();
+      });
+    });
+
     it('wires aria-haspopup and a false aria-expanded on all three triggers at init', () => {
       bootChrome();
 
@@ -798,5 +845,50 @@ describe('base.css — the report-mode reading column survives the route-driven 
     expect(delta >= 0 || report > wide).toBe(true);
     expect(delta).toBeGreaterThanOrEqual(0);
     expect(readCssDeclaration(rules[report].block, 'max-width')).toBe('820px');
+  });
+});
+
+// The desktop sub nav is pure CSS over the unchanged nav markup, so it is asserted structurally:
+// the media prelude shell.ts names, the rules inside it, and the untouched mobile rule outside it.
+describe('shell.css — desktop sub nav', () => {
+  const css = readFileSync(resolve(__dirname, '../src/styles/shell.css'), 'utf-8');
+  const shellSource = readFileSync(resolve(__dirname, '../src/shell.ts'), 'utf-8');
+  const query = /DESKTOP_NAV_QUERY\s*=\s*'([^']+)'/.exec(shellSource)![1];
+
+  // Slice from the @media prelude to its matching closing brace.
+  function mediaBlock(source: string, prelude: string): string {
+    const start = source.indexOf(`@media ${prelude}`);
+    expect(start, `no @media ${prelude}`).toBeGreaterThan(-1);
+    const open = source.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === '{') depth++;
+      else if (source[i] === '}' && --depth === 0) return source.slice(open + 1, i);
+    }
+    throw new Error('unbalanced @media block');
+  }
+
+  it("carries shell.ts's DESKTOP_NAV_QUERY as an @media prelude", () => {
+    expect(css).toContain(`@media ${query}`);
+  });
+
+  it('turns the dropdown into an always-visible horizontal row inside that block', () => {
+    const rules = extractCssRules(mediaBlock(css, query));
+    const wrapper = rules.find((r) => r.selector === '.app-dropdown');
+    const menu = rules.find((r) => r.selector === '.app-dropdown-menu');
+
+    expect(readCssDeclaration(wrapper!.block, 'display')).toBe('contents');
+    expect(readCssDeclaration(menu!.block, 'position')).toBe('static');
+    expect(readCssDeclaration(menu!.block, 'flex-direction')).toBe('row');
+    expect(readCssDeclaration(menu!.block, 'opacity')).toBe('1');
+    expect(readCssDeclaration(menu!.block, 'pointer-events')).toBe('auto');
+  });
+
+  it('leaves the unconditional menu rule as the hidden absolute dropdown', () => {
+    const outside = css.replace(mediaBlock(css, query), '');
+    const menu = extractCssRules(outside).find((r) => r.selector === '.app-dropdown-menu');
+
+    expect(readCssDeclaration(menu!.block, 'position')).toBe('absolute');
+    expect(readCssDeclaration(menu!.block, 'opacity')).toBe('0');
   });
 });
