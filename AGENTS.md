@@ -170,6 +170,10 @@ make deploy    # vendor, build, test, then push _site/ to gh-pages
   `getComputedStyle` once and memoises them, so a theme change must invalidate
   that cache or the chart keeps painting the old palette.
 - **`BUILD_VERSION` auto-increments** on `make dist` / `make dist-history-stubs`.
+- **The footer's commit is a build constant, not a runtime read.** `tsup.config.ts` substitutes
+  `__DNZN_COMMIT__` (declared in `src/types/globals.d.ts`) with the short HEAD at `make build`, and
+  appends `-dirty` when tracked files differ from HEAD — so deploy from a clean tree, and expect a
+  `make watch` session to keep the hash it started with.
 - **The decode portability guard (`test/decode-portability.test.ts`) has exactly three named
   exemptions, each file-and-function scoped, not directory-wide.** `fetch` is permitted only in
   `src/dapps/decode/transport.ts`, and only inside `netRequest`, the one function that also
