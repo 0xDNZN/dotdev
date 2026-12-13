@@ -39,11 +39,15 @@ a.project-tile:focus-visible .project-tile-placeholder { border-color: var(--acc
 .project-tile-line { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem; }
 .project-tile-note { font-size: 0.62rem; font-style: italic; color: var(--text-muted); margin-top: 0.35rem; }
 
-/* The hero sits image-beside-copy so a full-width 2:1 image does not push its text below the fold. */
+/* The hero repeats the featured grid's two columns inside itself, so its image is exactly the width
+   of a left-column card's image and its copy starts where the right column's image does. The gap is
+   the outer grid gap plus the two card paddings and borders that sit between the columns below. */
 @media (min-width: 761px) {
-  .project-card--hero { flex-direction: row; align-items: center; gap: 1.75rem; }
-  .project-card--hero .project-card-media { flex: 0 0 58%; margin-bottom: 0; }
-  .project-card--hero .project-card-body { flex: 1 1 0; min-width: 0; }
+  .project-card--hero {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(1.5rem + 2 * 1.75rem + 2px); align-items: center;
+  }
+  .project-card--hero .project-card-media { margin-bottom: 0; }
 }
 
 @media (max-width: 760px) {
