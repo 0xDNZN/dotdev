@@ -119,11 +119,11 @@ describe('projects dapp — home page cards', () => {
     }
   });
 
-  it('the featured section lists RAKE, DROP, GW44, DxKit, THE STATE COLLECTION with RAKE as the hero', () => {
+  it('the featured section lists RAKE, DROP, GW44, WC44, DxKit, THE STATE COLLECTION with RAKE as the hero', () => {
     const cards = [...doc.querySelectorAll('.projects-featured > .project-card')];
     const titles = cards.map((card) => card.querySelector('.project-title a')?.textContent);
 
-    expect(titles).toEqual(['RAKE', 'DROP', 'GW44', 'DxKit', 'THE STATE COLLECTION']);
+    expect(titles).toEqual(['RAKE', 'DROP', 'GW44', 'WC44', 'DxKit', 'THE STATE COLLECTION']);
     expect(cards[0].classList.contains('project-card--hero')).toBe(true);
     expect(cards.slice(1).some((card) => card.classList.contains('project-card--hero'))).toBe(false);
   });
