@@ -126,7 +126,7 @@ function renderFooter() {
   const links = FOOTER_LINKS.map(
     (l) => `<a href="${l.href}" class="footer-link" target="_blank" rel="noopener noreferrer" aria-label="${l.label}" title="${l.label}">${l.icon}</a>`
   ).join("");
-  const commit = "5238064";
+  const commit = "3df4a0a";
   const version = commit ? ` <span aria-hidden="true">\xB7</span> <a href="${REPO_URL}/tree/${commit.replace(/-dirty$/, "")}" target="_blank" rel="noopener noreferrer" title="the commit this page was built from">${commit}</a>` : "";
   footerEl.innerHTML = `<span class="footer-version">DNZN LABS${version}</span><nav class="footer-links" aria-label="Elsewhere">${links}</nav>`;
 }
